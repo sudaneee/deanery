@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ meeting.title }}{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'meetings:list' %}">Meetings</a></li><li class="breadcrumb-item active">{{ meeting.title|truncatechars:30 }}</li></ol></nav>
+        <h1 class="page-title">{{ meeting.title }}</h1>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user_attendance %}
+        <div class="btn-group">
+            <a href="{% url 'meetings:respond' meeting.pk 'attending' %}" class="btn btn-sm {% if user_attendance.status == 'attending' %}btn-success{% else %}btn-outline-success{% endif %}"><i class="bi bi-check2 me-1"></i>Attending</a>
+            <a href="{% url 'meetings:respond' meeting.pk 'excused' %}" class="btn btn-sm {% if user_attendance.status == 'excused' %}btn-warning{% else %}btn-outline-warning{% endif %}">Excused</a>
+            <a href="{% url 'meetings:respond' meeting.pk 'absent' %}" class="btn btn-sm {% if user_attendance.status == 'absent' %}btn-danger{% else %}btn-outline-danger{% endif %}">Absent</a>
+        </div>
+        {% endif %}
+        {% if is_dean or is_deputy_dean or is_assistant_dean or is_super_admin %}
+        <a href="{% url 'meetings:minutes' meeting.pk %}" class="btn btn-outline-primary"><i class="bi bi-file-text me-1"></i>Minutes</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in mb-4">
+            <div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Meeting Details</div>
+            <div class="card-body">
+                <div class="row g-3 fs-13 mb-4">
+                    <div class="col-sm-6"><span class="text-muted">Date:</span> <strong>{{ meeting.meeting_date|date:"l, d F Y" }}</strong></div>
+                    <div class="col-sm-6"><span class="text-muted">Time:</span> <strong>{{ meeting.start_time|time:"H:i" }}{% if meeting.end_time %} - {{ meeting.end_time|time:"H:i" }}{% endif %}</strong></div>
+                    {% if meeting.location %}<div class="col-sm-6"><span class="text-muted">Location:</span> <strong>{{ meeting.location }}</strong></div>{% endif %}
+                    {% if meeting.virtual_link %}<div class="col-sm-6"><span class="text-muted">Virtual:</span> <a href="{{ meeting.virtual_link }}" target="_blank" class="text-emerald">Join Online</a></div>{% endif %}
+                    <div class="col-sm-6"><span class="text-muted">Status:</span> <span class="badge bg-{{ meeting.status_badge_class }}">{{ meeting.get_status_display }}</span></div>
+                    <div class="col-sm-6"><span class="text-muted">Organizer:</span> <strong>{{ meeting.organizer.get_full_name }}</strong></div>
+                </div>
+                {% if meeting.description %}
+                <h6 class="fw-700 mb-2">Description</h6>
+                <div style="background:#f8fafc;border-radius:8px;padding:16px;font-size:14px;line-height:1.7;">{{ meeting.description }}</div>
+                {% endif %}
+                {% if meeting.agenda %}
+                <h6 class="fw-700 mt-3 mb-2">Agenda</h6>
+                <div style="white-space:pre-wrap;background:#f8fafc;border-radius:8px;padding:16px;font-size:14px;line-height:1.7;">{{ meeting.agenda }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if minutes %}
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-file-text me-2 text-emerald"></i>Meeting Minutes</div>
+            <div class="card-body">
+                {% if minutes.content %}<div style="white-space:pre-wrap;font-size:14px;line-height:1.7;">{{ minutes.content }}</div>{% endif %}
+                {% if minutes.file %}<a href="{{ minutes.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-3"><i class="bi bi-download me-1"></i>Download Minutes</a>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-people me-2 text-emerald"></i>Attendees ({{ meeting.attendance_records.count }})</span>
+            </div>
+            <div class="card-body p-0">
+                {% for att in meeting.attendance_records.all %}
+                <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+                    <div class="avatar-placeholder" style="width:32px;height:32px;font-size:12px;">{{ att.user.first_name|first|upper }}</div>
+                    <div style="flex:1;">
+                        <div class="fw-600 fs-13">{{ att.user.get_full_name }}</div>
+                        <div class="fs-12 text-muted">{{ att.user.get_role_display }}</div>
+                    </div>
+                    <span class="badge bg-{% if att.status == 'attending' %}success{% elif att.status == 'absent' %}danger{% elif att.status == 'excused' %}warning text-dark{% else %}secondary{% endif %}">{{ att.get_status_display }}</span>
+                </div>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No attendees yet</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

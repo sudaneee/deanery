@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ dept.name }}{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'departments:list' %}">Departments</a></li><li class="breadcrumb-item active">{{ dept.code }}</li></ol></nav>
+        <h1 class="page-title">{{ dept.name }}</h1>
+    </div>
+    {% if is_super_admin %}<a href="{% url 'departments:edit' dept.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>{% endif %}
+</div>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card fade-in mb-4">
+            <div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Department Info</div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0 fs-13">
+                    <tr><td class="text-muted">Code</td><td class="fw-600"><span class="badge bg-navy fs-12">{{ dept.code }}</span></td></tr>
+                    <tr><td class="text-muted">HOD</td><td class="fw-600">{{ dept.hod.get_full_name|default:"Not assigned" }}</td></tr>
+                    <tr><td class="text-muted">Email</td><td>{{ dept.email|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Phone</td><td>{{ dept.phone|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Location</td><td>{{ dept.location|default:"-" }}</td></tr>
+                    {% if dept.established_year %}<tr><td class="text-muted">Est. Year</td><td>{{ dept.established_year }}</td></tr>{% endif %}
+                    <tr><td class="text-muted">Members</td><td class="fw-600">{{ members|length }}</td></tr>
+                    <tr><td class="text-muted">Pending WF</td><td><span class="badge bg-warning text-dark">{{ pending_workflows }}</span></td></tr>
+                </table>
+            </div>
+        </div>
+        {% if dept.description %}
+        <div class="card fade-in"><div class="card-header">About</div><div class="card-body fs-13" style="line-height:1.7;">{{ dept.description }}</div></div>
+        {% endif %}
+    </div>
+    <div class="col-lg-8">
+        <div class="card fade-in mb-4">
+            <div class="card-header"><i class="bi bi-people me-2 text-emerald"></i>Members ({{ members|length }})</div>
+            <div class="card-body p-0">
+                {% for member in members %}
+                <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+                    {% if member.avatar %}<img src="{{ member.avatar.url }}" class="avatar-sm" alt="">
+                    {% else %}<div class="avatar-placeholder" style="width:34px;height:34px;font-size:13px;">{{ member.first_name|first|upper }}</div>{% endif %}
+                    <div style="flex:1;">
+                        <div class="fw-600 fs-13">{{ member.get_full_name }}</div>
+                        <div class="fs-12 text-muted">{{ member.get_role_display }}</div>
+                    </div>
+                    <a href="{% url 'accounts:user_detail' member.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                </div>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No members assigned</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-envelope-paper me-2 text-emerald"></i>Recent Memos</div>
+            <div class="card-body p-0">
+                {% for memo in recent_memos %}
+                <a href="{% url 'memos:detail' memo.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <span class="badge priority-{{ memo.priority }}">{{ memo.get_priority_display }}</span>
+                    <div style="flex:1;"><div class="fw-600 fs-13">{{ memo.title|truncatechars:45 }}</div><div class="fs-12 text-muted">{{ memo.created_at|date:"d M Y" }}</div></div>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No memos received</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

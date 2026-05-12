@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'tasks:list' %}">Tasks</a></li><li class="breadcrumb-item active">{{ task.title|truncatechars:30 }}</li></ol></nav>
+        <h1 class="page-title">{{ task.title }}</h1>
+    </div>
+    <span class="badge bg-{{ task.status_badge_class }} fs-14 py-2 px-3">{{ task.get_status_display }}</span>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in mb-4">
+            <div class="card-header"><i class="bi bi-file-text me-2 text-emerald"></i>Task Details</div>
+            <div class="card-body">
+                <div class="row g-3 fs-13 mb-4">
+                    <div class="col-sm-6"><span class="text-muted">Assigned To:</span> <strong>{{ task.assigned_to.get_full_name }}</strong></div>
+                    <div class="col-sm-6"><span class="text-muted">Assigned By:</span> <strong>{{ task.assigned_by.get_full_name }}</strong></div>
+                    <div class="col-sm-6"><span class="text-muted">Priority:</span> <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span></div>
+                    {% if task.deadline %}<div class="col-sm-6"><span class="text-muted">Deadline:</span> <strong class="{% if task.is_overdue %}text-danger{% endif %}">{{ task.deadline|date:"d F Y H:i" }}</strong></div>{% endif %}
+                    {% if task.department %}<div class="col-sm-6"><span class="text-muted">Department:</span> <strong>{{ task.department.name }}</strong></div>{% endif %}
+                    <div class="col-sm-6"><span class="text-muted">Created:</span> {{ task.created_at|date:"d M Y" }}</div>
+                </div>
+                <h6 class="fw-700 mb-2">Description</h6>
+                <div style="white-space:pre-wrap;font-size:14px;line-height:1.7;background:#f8fafc;padding:16px;border-radius:8px;">{{ task.description }}</div>
+            </div>
+        </div>
+
+        <!-- Update Status (for assignee) -->
+        {% if user == task.assigned_to or user == task.assigned_by or can_approve %}
+        <div class="card fade-in mb-4">
+            <div class="card-header"><i class="bi bi-arrow-repeat me-2 text-emerald"></i>Update Status</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'tasks:update_status' task.pk %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-600">Status</label>
+                            <select name="status" class="form-select">
+                                {% for val, label in task.STATUS_CHOICES %}<option value="{{ val }}" {% if task.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600">Progress (%)</label>
+                            <input type="number" name="progress_percentage" class="form-control" value="{{ task.progress_percentage }}" min="0" max="100">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Update</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="mt-3">
+                    <div class="progress" style="height:10px;"><div class="progress-bar bg-{% if task.status == 'completed' %}success{% elif task.status == 'overdue' %}danger{% else %}primary{% endif %}" style="width:{{ task.progress_percentage }}%"></div></div>
+                    <div class="fs-12 text-muted mt-1">{{ task.progress_percentage }}% complete</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Comments -->
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-chat-dots me-2 text-emerald"></i>Comments ({{ task.comments.count }})</div>
+            <div class="card-body p-0">
+                {% for comment in task.comments.all %}
+                <div class="d-flex gap-3 p-3 border-bottom">
+                    <div class="avatar-placeholder" style="width:34px;height:34px;font-size:12px;flex-shrink:0;">{{ comment.author.first_name|first|upper }}</div>
+                    <div style="flex:1;">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="fw-600 fs-13">{{ comment.author.get_full_name }}</span>
+                            <span class="text-muted fs-12">{{ comment.created_at|date:"d M Y H:i" }}</span>
+                        </div>
+                        <div style="font-size:14px;line-height:1.6;">{{ comment.content }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No comments yet</div>
+                {% endfor %}
+                <div class="p-3">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <div class="avatar-placeholder" style="width:34px;height:34px;font-size:12px;flex-shrink:0;">{{ user.first_name|first|upper }}</div>
+                            <div style="flex:1;">
+                                <textarea name="comment" class="form-control" rows="2" placeholder="Add a comment..."></textarea>
+                                <button type="submit" class="btn btn-sm btn-primary mt-2">Post Comment</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Task Info</div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0 fs-13">
+                    <tr><td class="text-muted">Priority</td><td><span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span></td></tr>
+                    <tr><td class="text-muted">Status</td><td><span class="badge bg-{{ task.status_badge_class }}">{{ task.get_status_display }}</span></td></tr>
+                    <tr><td class="text-muted">Progress</td><td class="fw-600">{{ task.progress_percentage }}%</td></tr>
+                    <tr><td class="text-muted">Created</td><td>{{ task.created_at|date:"d M Y" }}</td></tr>
+                    {% if task.completed_at %}<tr><td class="text-muted">Completed</td><td class="text-success fw-600">{{ task.completed_at|date:"d M Y" }}</td></tr>{% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

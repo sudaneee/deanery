@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Meetings{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title"><i class="bi bi-calendar-event me-2 text-emerald"></i>Meetings</h1>
+        <p class="page-subtitle">Schedule and manage faculty meetings</p>
+    </div>
+    {% if is_dean or is_deputy_dean or is_assistant_dean or is_super_admin %}
+    <a href="{% url 'meetings:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Schedule Meeting</a>
+    {% endif %}
+</div>
+
+{% if upcoming %}
+<div class="card fade-in mb-4" style="border-left:4px solid #10b981;">
+    <div class="card-header"><i class="bi bi-clock me-2 text-emerald"></i>Upcoming Meetings</div>
+    <div class="card-body p-0">
+        <div class="row g-0">
+            {% for meeting in upcoming %}
+            <div class="col-md-4 border-end">
+                <a href="{% url 'meetings:detail' meeting.pk %}" class="d-flex align-items-start gap-3 p-4 text-decoration-none" style="color:inherit;">
+                    <div style="text-align:center;min-width:48px;background:#eff6ff;border-radius:10px;padding:8px;">
+                        <div style="font-size:22px;font-weight:800;color:#2563eb;line-height:1;">{{ meeting.meeting_date|date:"d" }}</div>
+                        <div style="font-size:11px;color:#64748b;text-transform:uppercase;">{{ meeting.meeting_date|date:"M Y" }}</div>
+                    </div>
+                    <div>
+                        <div class="fw-600 fs-13">{{ meeting.title }}</div>
+                        <div class="fs-12 text-muted"><i class="bi bi-clock me-1"></i>{{ meeting.start_time|time:"H:i" }}</div>
+                        {% if meeting.location %}<div class="fs-12 text-muted"><i class="bi bi-geo-alt me-1"></i>{{ meeting.location }}</div>{% endif %}
+                        <span class="badge bg-{{ meeting.status_badge_class }} mt-1">{{ meeting.get_status_display }}</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card fade-in">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span>All Meetings</span>
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select form-select-sm" style="width:150px;">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Title</th><th>Organizer</th><th>Date</th><th>Time</th><th>Location</th><th>Status</th><th>Attendees</th><th></th></tr></thead>
+                <tbody>
+                    {% for meeting in page_obj %}
+                    <tr>
+                        <td class="fw-600">{{ meeting.title|truncatechars:40 }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-placeholder" style="width:26px;height:26px;font-size:10px;">{{ meeting.organizer.first_name|first|upper }}</div>
+                                <span class="fs-13">{{ meeting.organizer.get_full_name|truncatechars:20 }}</span>
+                            </div>
+                        </td>
+                        <td class="fw-600">{{ meeting.meeting_date|date:"d M Y" }}</td>
+                        <td class="fs-13">{{ meeting.start_time|time:"H:i" }}{% if meeting.end_time %} - {{ meeting.end_time|time:"H:i" }}{% endif %}</td>
+                        <td class="fs-13 text-muted">{{ meeting.location|default:"-" }}</td>
+                        <td><span class="badge bg-{{ meeting.status_badge_class }}">{{ meeting.get_status_display }}</span></td>
+                        <td class="fs-13">{{ meeting.attendance_records.count }}</td>
+                        <td><a href="{% url 'meetings:detail' meeting.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-calendar-x d-block mb-3" style="font-size:48px;opacity:.3;"></i>
+            <h5>No meetings scheduled</h5>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

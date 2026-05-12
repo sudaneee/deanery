@@ -1,0 +1,629 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Faculty Deanery Communication & Workflow Management System">
+    <title>{% block title %}Faculty Deanery System{% endblock %} | Faculty of Engineering</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --navy: #0d2137;
+            --navy-light: #1a3a5c;
+            --navy-mid: #154166;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --sidebar-width: 260px;
+            --topbar-height: 60px;
+            --gray-bg: #f0f2f5;
+            --card-shadow: 0 2px 12px rgba(0,0,0,.06);
+            --transition: all 0.25s cubic-bezier(.4,0,.2,1);
+        }
+        [data-bs-theme="dark"] {
+            --navy: #0a1929;
+            --navy-light: #12263f;
+            --gray-bg: #0f1923;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-bg);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        [data-bs-theme="dark"] body { color: #e2e8f0; }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--navy);
+            z-index: 1040;
+            transition: var(--transition);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 2px; }
+        .sidebar.collapsed { transform: translateX(-100%); }
+
+        .sidebar-brand {
+            display: flex; align-items: center; gap: 10px;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            text-decoration: none;
+        }
+        .sidebar-brand-icon {
+            width: 36px; height: 36px;
+            background: var(--emerald);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: #fff; flex-shrink: 0;
+        }
+        .sidebar-brand-text { color: #fff; font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+        .sidebar-brand-sub { color: rgba(255,255,255,.5); font-size: 11px; font-weight: 400; }
+
+        .sidebar-section {
+            padding: 20px 0 8px;
+            font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+            text-transform: uppercase; color: rgba(255,255,255,.35);
+            padding-left: 20px;
+        }
+        .nav-item { padding: 0 8px; }
+        .nav-link {
+            color: rgba(255,255,255,.65) !important;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 9px 14px;
+            display: flex; align-items: center; gap: 10px;
+            transition: var(--transition);
+            position: relative;
+        }
+        .nav-link:hover {
+            color: #fff !important;
+            background: rgba(255,255,255,.08);
+        }
+        .nav-link.active {
+            color: #fff !important;
+            background: var(--emerald);
+        }
+        .nav-link .badge { margin-left: auto; font-size: 10px; }
+        .nav-link i { font-size: 15px; width: 18px; flex-shrink: 0; }
+
+        /* ─── TOP BAR ─── */
+        .topbar {
+            position: fixed; top: 0;
+            left: var(--sidebar-width); right: 0;
+            height: var(--topbar-height);
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            z-index: 1030;
+            display: flex; align-items: center; padding: 0 20px;
+            gap: 12px;
+            transition: var(--transition);
+        }
+        [data-bs-theme="dark"] .topbar { background: var(--navy-light); border-color: rgba(255,255,255,.08); }
+        .topbar-left { flex: 1; display: flex; align-items: center; gap: 12px; }
+        .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+        .sidebar-toggle {
+            border: none; background: none;
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: #64748b;
+            transition: var(--transition);
+        }
+        .sidebar-toggle:hover { background: var(--gray-bg); color: var(--navy); }
+
+        .topbar-search {
+            display: flex; align-items: center;
+            background: var(--gray-bg); border-radius: 8px;
+            padding: 0 12px; gap: 8px;
+        }
+        .topbar-search input {
+            border: none; background: none; outline: none;
+            font-size: 13px; color: #334155; padding: 7px 0; width: 200px;
+        }
+        .topbar-search i { color: #94a3b8; }
+
+        .topbar-icon-btn {
+            position: relative;
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            border: none; background: none; color: #64748b; cursor: pointer;
+            font-size: 18px; transition: var(--transition);
+            text-decoration: none;
+        }
+        .topbar-icon-btn:hover { background: var(--gray-bg); color: var(--navy); }
+        .topbar-icon-btn .badge {
+            position: absolute; top: 4px; right: 4px;
+            font-size: 9px; padding: 2px 4px; min-width: 16px;
+        }
+
+        .avatar-sm {
+            width: 34px; height: 34px; border-radius: 50%;
+            object-fit: cover;
+        }
+        .avatar-placeholder {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--emerald); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; flex-shrink: 0;
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding-top: var(--topbar-height);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+        .content-wrapper { padding: 24px; }
+
+        /* ─── PAGE HEADER ─── */
+        .page-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .page-title { font-size: 22px; font-weight: 700; color: var(--navy); margin: 0; }
+        [data-bs-theme="dark"] .page-title { color: #f1f5f9; }
+        .page-subtitle { font-size: 13px; color: #64748b; margin-top: 2px; }
+        .breadcrumb { font-size: 12px; margin: 0; }
+
+        /* ─── CARDS ─── */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+        .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+        .card-header {
+            background: none; border-bottom: 1px solid #f1f5f9;
+            padding: 16px 20px; font-weight: 600; font-size: 14px;
+        }
+        [data-bs-theme="dark"] .card-header { border-color: rgba(255,255,255,.07); }
+        .card-body { padding: 20px; }
+
+        /* ─── STAT CARDS ─── */
+        .stat-card {
+            border-radius: 12px; padding: 20px;
+            display: flex; align-items: center; gap: 16px;
+            box-shadow: var(--card-shadow); background: #fff;
+        }
+        [data-bs-theme="dark"] .stat-card { background: var(--navy-light); }
+        .stat-icon {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .stat-label { font-size: 12px; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+        .stat-value { font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1; margin: 4px 0 2px; }
+        [data-bs-theme="dark"] .stat-value { color: #f1f5f9; }
+        .stat-change { font-size: 12px; }
+
+        /* ─── BADGES ─── */
+        .badge { font-size: 11px; font-weight: 500; padding: 4px 8px; border-radius: 6px; }
+        .priority-urgent { background: #fef2f2; color: #dc2626; }
+        .priority-important { background: #fffbeb; color: #d97706; }
+        .priority-normal { background: #eff6ff; color: #2563eb; }
+
+        /* ─── TABLES ─── */
+        .table { font-size: 13.5px; }
+        .table th {
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .6px; color: #64748b; border-top: none;
+            padding: 12px 16px;
+        }
+        .table td { padding: 12px 16px; vertical-align: middle; }
+        .table-hover tbody tr:hover { background: rgba(16,185,129,.04); }
+
+        /* ─── ALERTS/MESSAGES ─── */
+        .messages-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; min-width: 300px; }
+        .alert { border-radius: 10px; border: none; font-size: 13.5px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+
+        /* ─── FORMS ─── */
+        .form-control, .form-select {
+            border-radius: 8px; font-size: 13.5px;
+            border-color: #e2e8f0; padding: 9px 12px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(16,185,129,.15);
+        }
+        .form-label { font-size: 13px; font-weight: 500; color: #475569; }
+
+        /* ─── BUTTONS ─── */
+        .btn { border-radius: 8px; font-size: 13.5px; font-weight: 500; padding: 8px 16px; }
+        .btn-primary { background: var(--navy); border-color: var(--navy); }
+        .btn-primary:hover { background: var(--navy-light); border-color: var(--navy-light); }
+        .btn-success { background: var(--emerald); border-color: var(--emerald); }
+        .btn-success:hover { background: var(--emerald-dark); border-color: var(--emerald-dark); }
+
+        /* ─── TIMELINE ─── */
+        .timeline { position: relative; padding-left: 24px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+            width: 2px; background: #e2e8f0;
+        }
+        .timeline-item { position: relative; padding-bottom: 20px; }
+        .timeline-dot {
+            position: absolute; left: -20px; top: 4px;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: var(--emerald); border: 2px solid #fff;
+            box-shadow: 0 0 0 2px var(--emerald);
+        }
+
+        /* ─── NOTIFICATION DROPDOWN ─── */
+        .notification-dropdown { width: 340px; padding: 0; }
+        .notification-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex; gap: 12px; align-items: flex-start;
+            transition: var(--transition); text-decoration: none; color: inherit;
+        }
+        .notification-item:hover { background: var(--gray-bg); }
+        .notification-item.unread { background: rgba(16,185,129,.04); }
+        .notif-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; flex-shrink: 0;
+        }
+        .notification-title { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+        .notification-msg { font-size: 12px; color: #64748b; margin: 0; }
+        .notification-time { font-size: 11px; color: #94a3b8; }
+
+        /* ─── MOBILE ─── */
+        .overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.4); z-index: 1035;
+        }
+        .overlay.show { display: block; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .topbar { left: 0; }
+            .content-wrapper { padding: 16px; }
+            .topbar-search { display: none; }
+        }
+
+        /* ─── UTILITIES ─── */
+        .text-navy { color: var(--navy) !important; }
+        .text-emerald { color: var(--emerald) !important; }
+        .bg-navy { background: var(--navy) !important; }
+        .bg-emerald { background: var(--emerald) !important; }
+        .border-emerald { border-color: var(--emerald) !important; }
+        .rounded-lg { border-radius: 12px !important; }
+        .fw-600 { font-weight: 600 !important; }
+        .fs-12 { font-size: 12px !important; }
+        .fs-13 { font-size: 13px !important; }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        .fade-in { animation: fadeInUp .35s ease both; }
+        .fade-in-delay-1 { animation-delay: .05s; }
+        .fade-in-delay-2 { animation-delay: .10s; }
+        .fade-in-delay-3 { animation-delay: .15s; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- Mobile Overlay -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ─── SIDEBAR ─── -->
+<nav class="sidebar" id="sidebar">
+    <a href="{% url 'dashboard:home' %}" class="sidebar-brand">
+        <div class="sidebar-brand-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <div>
+            <div class="sidebar-brand-text">Deanery System</div>
+            <div class="sidebar-brand-sub">Faculty of Engineering</div>
+        </div>
+    </a>
+
+    <ul class="nav flex-column mt-1">
+        <li class="sidebar-section">Main</li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+        </li>
+
+        <li class="sidebar-section">Communication</li>
+        <li class="nav-item">
+            <a href="{% url 'communications:inbox' %}" class="nav-link {% if request.resolver_match.app_name == 'communications' %}active{% endif %}">
+                <i class="bi bi-chat-dots"></i> Messages
+                {% if unread_notifications_count %}
+                <span class="badge bg-danger">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'memos:list' %}" class="nav-link {% if request.resolver_match.app_name == 'memos' %}active{% endif %}">
+                <i class="bi bi-envelope-paper"></i> Memos & Circulars
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'notifications:list' %}" class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}">
+                <i class="bi bi-bell"></i> Notifications
+                {% if unread_notifications_count %}
+                <span class="badge bg-danger">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+
+        <li class="sidebar-section">Workflow</li>
+        <li class="nav-item">
+            <a href="{% url 'workflows:list' %}" class="nav-link {% if request.resolver_match.app_name == 'workflows' %}active{% endif %}">
+                <i class="bi bi-diagram-3"></i> Workflows
+            </a>
+        </li>
+        {% if can_approve %}
+        <li class="nav-item">
+            <a href="{% url 'workflows:pending' %}" class="nav-link">
+                <i class="bi bi-hand-thumbs-up"></i> Pending Approvals
+            </a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+            <a href="{% url 'tasks:list' %}" class="nav-link {% if request.resolver_match.app_name == 'tasks' %}active{% endif %}">
+                <i class="bi bi-check2-square"></i> Tasks
+            </a>
+        </li>
+
+        <li class="sidebar-section">Resources</li>
+        <li class="nav-item">
+            <a href="{% url 'documents:list' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}">
+                <i class="bi bi-folder2-open"></i> Documents
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'meetings:list' %}" class="nav-link {% if request.resolver_match.app_name == 'meetings' %}active{% endif %}">
+                <i class="bi bi-calendar-event"></i> Meetings
+            </a>
+        </li>
+
+        {% if is_dean or is_deputy_dean or is_assistant_dean or is_super_admin %}
+        <li class="sidebar-section">Administration</li>
+        <li class="nav-item">
+            <a href="{% url 'departments:list' %}" class="nav-link {% if request.resolver_match.app_name == 'departments' %}active{% endif %}">
+                <i class="bi bi-building"></i> Departments
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'accounts:user_list' %}" class="nav-link {% if request.resolver_match.app_name == 'accounts' and 'users' in request.path %}active{% endif %}">
+                <i class="bi bi-people"></i> Users
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'reports:home' %}" class="nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                <i class="bi bi-bar-chart-line"></i> Reports
+            </a>
+        </li>
+        {% endif %}
+        {% if is_super_admin %}
+        <li class="nav-item">
+            <a href="{% url 'audit:logs' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">
+                <i class="bi bi-shield-check"></i> Audit Logs
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+
+    <!-- User info at bottom -->
+    <div class="p-3 mt-auto" style="border-top: 1px solid rgba(255,255,255,.08); margin-top: 20px;">
+        <div class="d-flex align-items-center gap-2">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" class="avatar-sm" alt="avatar">
+            {% else %}
+                <div class="avatar-placeholder" style="width:34px;height:34px;font-size:13px;">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+            {% endif %}
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ user.get_full_name|default:user.username }}
+                </div>
+                <div style="font-size:11px;color:rgba(255,255,255,.5);">{{ user.get_role_display }}</div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ─── TOP BAR ─── -->
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+            <i class="bi bi-list" style="font-size:20px;"></i>
+        </button>
+        <div class="topbar-search d-none d-md-flex">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Search..." id="globalSearch" onkeyup="handleSearch(event)">
+        </div>
+    </div>
+    <div class="topbar-right">
+        <!-- Dark mode toggle -->
+        <button class="topbar-icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+            <i class="bi bi-moon-stars" id="darkModeIcon"></i>
+        </button>
+        <!-- Notifications -->
+        <div class="dropdown">
+            <button class="topbar-icon-btn" data-bs-toggle="dropdown">
+                <i class="bi bi-bell"></i>
+                {% if unread_notifications_count %}
+                <span class="badge bg-danger rounded-pill">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notification-dropdown shadow">
+                <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="fw-600 fs-13">Notifications</span>
+                    {% if unread_notifications_count %}
+                    <a href="{% url 'notifications:mark_all_read' %}" class="btn btn-sm btn-outline-secondary fs-12">Mark all read</a>
+                    {% endif %}
+                </div>
+                {% for notif in unread_notifications %}
+                <a href="{% url 'notifications:mark_read' notif.pk %}" class="notification-item {% if not notif.is_read %}unread{% endif %}">
+                    <div class="notif-icon bg-{{ notif.type_color }}-subtle text-{{ notif.type_color }}">
+                        <i class="bi {{ notif.type_icon }}"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <p class="notification-title">{{ notif.title|truncatechars:50 }}</p>
+                        <p class="notification-msg">{{ notif.message|truncatechars:70 }}</p>
+                        <span class="notification-time">{{ notif.created_at|timesince }} ago</span>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">
+                    <i class="bi bi-bell-slash d-block mb-2" style="font-size:24px;"></i>
+                    No new notifications
+                </div>
+                {% endfor %}
+                <div class="p-2 text-center border-top">
+                    <a href="{% url 'notifications:list' %}" class="fs-12 text-emerald text-decoration-none fw-600">View all notifications</a>
+                </div>
+            </div>
+        </div>
+        <!-- User menu -->
+        <div class="dropdown">
+            <button class="d-flex align-items-center gap-2 border-0 bg-transparent cursor-pointer" style="cursor:pointer;" data-bs-toggle="dropdown">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" class="avatar-sm" alt="avatar">
+                {% else %}
+                    <div class="avatar-placeholder">
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    </div>
+                {% endif %}
+                <div class="d-none d-md-block text-start" style="line-height:1.2;">
+                    <div style="font-size:13px;font-weight:600;color:#1e293b;">{{ user.get_full_name|default:user.username }}</div>
+                    <div style="font-size:11px;color:#64748b;">{{ user.get_role_display }}</div>
+                </div>
+                <i class="bi bi-chevron-down text-muted" style="font-size:11px;"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><h6 class="dropdown-header">{{ user.email|default:"No email set" }}</h6></li>
+                <li><a class="dropdown-item fs-13" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                <li><a class="dropdown-item fs-13" href="{% url 'accounts:change_password' %}"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                {% if is_super_admin %}<li><a class="dropdown-item fs-13" href="/admin/"><i class="bi bi-gear me-2"></i>Admin Panel</a></li>{% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fs-13 text-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main class="main-content">
+    <div class="content-wrapper">
+        <!-- Flash messages -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}x-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+{% else %}
+<!-- Not authenticated - show login page only -->
+{% if messages %}
+<div class="messages-container" style="top:16px;bottom:auto;">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ─── Sidebar Toggle ───
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle('show');
+        overlay && overlay.classList.toggle('show');
+    } else {
+        sidebar.classList.toggle('collapsed');
+        document.querySelector('.main-content').style.marginLeft =
+            sidebar.classList.contains('collapsed') ? '0' : 'var(--sidebar-width)';
+        document.querySelector('.topbar').style.left =
+            sidebar.classList.contains('collapsed') ? '0' : 'var(--sidebar-width)';
+    }
+}
+
+// ─── Dark Mode ───
+function toggleDarkMode() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-bs-theme') === 'dark';
+    html.setAttribute('data-bs-theme', isDark ? 'light' : 'dark');
+    document.getElementById('darkModeIcon').className = isDark ? 'bi bi-moon-stars' : 'bi bi-sun';
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+// Restore theme
+(function() {
+    const saved = localStorage.getItem('theme');
+    if (saved) {
+        document.documentElement.setAttribute('data-bs-theme', saved);
+        const icon = document.getElementById('darkModeIcon');
+        if (icon) icon.className = saved === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+    }
+})();
+
+// ─── Global Search ───
+function handleSearch(e) {
+    if (e.key === 'Enter') {
+        const q = document.getElementById('globalSearch').value.trim();
+        if (q) window.location.href = `/memos/?search=${encodeURIComponent(q)}`;
+    }
+}
+
+// Auto-dismiss alerts
+setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(a => {
+        const bsAlert = bootstrap.Alert.getOrCreateInstance(a);
+        if (bsAlert) bsAlert.close();
+    });
+}, 5000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

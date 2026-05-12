@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Messages - Inbox{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title"><i class="bi bi-chat-dots me-2 text-emerald"></i>Messages</h1>
+        <p class="page-subtitle">Internal communications</p>
+    </div>
+    <a href="{% url 'communications:compose' %}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Compose</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card fade-in">
+            <div class="card-header d-flex align-items-center gap-3">
+                <span class="fw-600">Inbox</span>
+                <form class="ms-auto d-flex gap-2" method="get">
+                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Search conversations..." value="{{ search }}" style="width:200px;">
+                    <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-search"></i></button>
+                </form>
+            </div>
+            <div class="card-body p-0">
+                {% for item in threads_data %}
+                {% with thread=item.thread last_msg=item.last_message unread=item.unread %}
+                <a href="{% url 'communications:thread_detail' thread.pk %}" class="d-flex align-items-start gap-3 p-3 border-bottom text-decoration-none {% if unread %}fw-600{% endif %}" style="color:inherit;{% if unread %}background:rgba(16,185,129,.03);{% endif %}transition:background .2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='{% if unread %}rgba(16,185,129,.03){% else %}transparent{% endif %}'">
+                    <div class="avatar-placeholder" style="width:42px;height:42px;font-size:15px;flex-shrink:0;">
+                        {{ thread.created_by.first_name|first|upper }}{{ thread.created_by.last_name|first|upper }}
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="fs-13 {% if unread %}fw-700{% else %}fw-600{% endif %}">{{ thread.subject }}</span>
+                            <span class="fs-12 text-muted ms-2">{{ thread.updated_at|date:"d M" }}</span>
+                        </div>
+                        <div class="fs-12 text-muted text-truncate">
+                            {% if last_msg %}{{ last_msg.sender.get_full_name }}: {{ last_msg.body|truncatechars:80 }}{% endif %}
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            {% if thread.is_group %}<span class="badge bg-light text-dark border"><i class="bi bi-people me-1"></i>Group</span>{% endif %}
+                            {% if unread %}<span class="badge bg-primary">{{ unread }} new</span>{% endif %}
+                            {% if thread.pk in starred_ids %}<i class="bi bi-star-fill text-warning"></i>{% endif %}
+                        </div>
+                    </div>
+                </a>
+                {% endwith %}
+                {% empty %}
+                <div class="p-5 text-center text-muted">
+                    <i class="bi bi-chat-square-dots d-block mb-3" style="font-size:48px;opacity:.3;"></i>
+                    <h5>No conversations yet</h5>
+                    <p><a href="{% url 'communications:compose' %}">Compose your first message</a></p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

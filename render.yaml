@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: deanery
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn DjangoApp.wsgi:application --workers 2 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT"
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: deanery-db
+          property: connectionString
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.console.EmailBackend
+
+databases:
+  - name: deanery-db
+    plan: free
+    databaseName: deanery
+    user: deanery

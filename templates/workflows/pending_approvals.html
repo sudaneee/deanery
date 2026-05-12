@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Pending Approvals{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title"><i class="bi bi-hourglass-split me-2 text-warning"></i>Pending Approvals</h1>
+        <p class="page-subtitle">Workflow requests requiring your review</p>
+    </div>
+    <span class="badge bg-warning text-dark fs-14 py-2 px-3">{{ pending_steps|length }} pending</span>
+</div>
+
+<div class="card fade-in">
+    <div class="card-body p-0">
+        {% if pending_steps %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Reference</th><th>Title</th><th>Type</th><th>Submitted By</th><th>Dept</th><th>Priority</th><th>Date</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for step in pending_steps %}
+                    <tr>
+                        <td><code class="fs-12">{{ step.workflow.reference_number }}</code></td>
+                        <td class="fw-600">{{ step.workflow.title|truncatechars:40 }}</td>
+                        <td class="fs-13">{{ step.workflow.get_request_type_display }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-placeholder" style="width:26px;height:26px;font-size:10px;">{{ step.workflow.submitted_by.first_name|first|upper }}</div>
+                                {{ step.workflow.submitted_by.get_full_name }}
+                            </div>
+                        </td>
+                        <td class="fs-13">{{ step.workflow.department.code|default:"-" }}</td>
+                        <td><span class="badge priority-{{ step.workflow.priority }}">{{ step.workflow.get_priority_display }}</span></td>
+                        <td class="fs-12 text-muted">{{ step.workflow.created_at|date:"d M Y" }}</td>
+                        <td><a href="{% url 'workflows:detail' step.workflow.pk %}" class="btn btn-sm btn-primary">Review & Act</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-check-circle" style="font-size:48px;color:#10b981;"></i>
+            <h5 class="mt-3">All clear!</h5>
+            <p class="mb-0">No pending approvals at this time.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

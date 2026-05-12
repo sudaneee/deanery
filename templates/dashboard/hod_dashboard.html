@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}HOD Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title">HOD Dashboard</h1>
+        <p class="page-subtitle">
+            {% if dept %}{{ dept.name }} ({{ dept.code }}){% else %}Head of Department{% endif %}
+            &bull; {% now "l, d F Y" %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'workflows:create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Submit Request
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3 fade-in">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-envelope-paper"></i></div>
+            <div>
+                <div class="stat-label">Unread Memos</div>
+                <div class="stat-value">{{ unread_memos }}</div>
+                <div class="stat-change text-primary"><i class="bi bi-envelope"></i> Requires attention</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 fade-in fade-in-delay-1">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-check2-square"></i></div>
+            <div>
+                <div class="stat-label">Pending Tasks</div>
+                <div class="stat-value">{{ pending_tasks|length }}</div>
+                <div class="stat-change text-warning"><i class="bi bi-clock"></i> Due soon</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 fade-in fade-in-delay-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-diagram-3"></i></div>
+            <div>
+                <div class="stat-label">My Requests</div>
+                <div class="stat-value">{{ my_workflows|length }}</div>
+                <div class="stat-change text-success"><i class="bi bi-send"></i> Submitted</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 fade-in fade-in-delay-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fdf4ff;color:#9333ea;"><i class="bi bi-calendar-event"></i></div>
+            <div>
+                <div class="stat-label">Meetings</div>
+                <div class="stat-value">{{ upcoming_meetings|length }}</div>
+                <div class="stat-change text-purple"><i class="bi bi-calendar-check"></i> Upcoming</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card fade-in">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-envelope-paper me-2 text-emerald"></i>Recent Memos</span>
+                <a href="{% url 'memos:list' %}" class="fs-12 text-emerald text-decoration-none">View all</a>
+            </div>
+            <div class="card-body p-0">
+                {% for memo in received_memos %}
+                <a href="{% url 'memos:detail' memo.pk %}" class="d-flex align-items-start gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <div class="mt-1"><span class="badge priority-{{ memo.priority }}">{{ memo.get_priority_display }}</span></div>
+                    <div style="flex:1;">
+                        <div class="fw-600 fs-13">{{ memo.title|truncatechars:50 }}</div>
+                        <div class="fs-12 text-muted">{{ memo.created_by.get_full_name }} &bull; {{ memo.sent_at|date:"d M Y" }}</div>
+                    </div>
+                    {% if not memo.is_acknowledged_by %}
+                    <span class="badge bg-warning text-dark">Unread</span>
+                    {% endif %}
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No memos received</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card fade-in mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-check2-square me-2 text-emerald"></i>My Tasks</span>
+                <a href="{% url 'tasks:list' %}" class="fs-12 text-emerald text-decoration-none">View all</a>
+            </div>
+            <div class="card-body p-0">
+                {% for task in pending_tasks %}
+                <a href="{% url 'tasks:detail' task.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <div class="stat-icon" style="width:36px;height:36px;font-size:14px;background:#f1f5f9;color:#475569;border-radius:8px;">
+                        <i class="bi bi-check2-square"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div class="fw-600 fs-13">{{ task.title|truncatechars:40 }}</div>
+                        <div class="fs-12 text-muted">
+                            {% if task.deadline %}Due: {{ task.deadline|date:"d M Y" }}{% endif %}
+                        </div>
+                    </div>
+                    <span class="badge bg-{{ task.priority_badge_class }}-subtle text-{{ task.priority_badge_class }}">{{ task.get_priority_display }}</span>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No pending tasks</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card fade-in">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-diagram-3 me-2 text-emerald"></i>My Workflow Requests</span>
+                <a href="{% url 'workflows:list' %}" class="fs-12 text-emerald text-decoration-none">View all</a>
+            </div>
+            <div class="card-body p-0">
+                {% for wf in my_workflows %}
+                <a href="{% url 'workflows:detail' wf.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <div style="flex:1;">
+                        <div class="fw-600 fs-13">{{ wf.title|truncatechars:40 }}</div>
+                        <div class="fs-12 text-muted">{{ wf.reference_number }} &bull; {{ wf.created_at|date:"d M" }}</div>
+                    </div>
+                    <span class="badge bg-{{ wf.status_badge_class }}">{{ wf.get_status_display }}</span>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No requests submitted</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Memos & Circulars{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title"><i class="bi bi-envelope-paper me-2 text-emerald"></i>Memos & Circulars</h1>
+        <p class="page-subtitle">Official communications and directives</p>
+    </div>
+    {% if is_dean or is_deputy_dean or is_assistant_dean or is_super_admin or is_faculty_officer %}
+    <a href="{% url 'memos:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Memo</a>
+    {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="card fade-in mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search memos..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="priority" class="form-select">
+                    <option value="">All Priorities</option>
+                    {% for val, label in priority_choices %}<option value="{{ val }}" {% if priority == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for val, label in status_choices %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Filter</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'memos:list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Memo List -->
+<div class="card fade-in">
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Sent By</th>
+                        <th>Departments</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for memo in page_obj %}
+                    <tr>
+                        <td><code class="fs-12 text-navy">{{ memo.reference_number }}</code></td>
+                        <td>
+                            <div class="fw-600">{{ memo.title|truncatechars:45 }}</div>
+                            {% if memo.category %}<div class="fs-12 text-muted">{{ memo.category.name }}</div>{% endif %}
+                        </td>
+                        <td><span class="badge priority-{{ memo.priority }}">{{ memo.get_priority_display }}</span></td>
+                        <td>
+                            <span class="badge bg-{% if memo.status == 'sent' %}success{% elif memo.status == 'draft' %}secondary{% else %}info{% endif %}">
+                                {{ memo.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-placeholder" style="width:26px;height:26px;font-size:10px;">{{ memo.created_by.first_name|first|upper }}</div>
+                                <span class="fs-13">{{ memo.created_by.get_full_name|truncatechars:20 }}</span>
+                            </div>
+                        </td>
+                        <td class="fs-12 text-muted">
+                            {% for dept in memo.recipient_departments.all|slice:":2" %}{{ dept.code }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            {% if memo.recipient_departments.count > 2 %}+{{ memo.recipient_departments.count|add:"-2" }} more{% endif %}
+                        </td>
+                        <td class="fs-12 text-muted">{{ memo.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <a href="{% url 'memos:detail' memo.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center p-3">
+            <nav><ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&priority={{ priority }}&status={{ status }}">Previous</a></li>{% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}&search={{ search }}&priority={{ priority }}&status={{ status }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&priority={{ priority }}&status={{ status }}">Next</a></li>{% endif %}
+            </ul></nav>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-envelope-x d-block mb-3" style="font-size:48px;opacity:.3;"></i>
+            <h5>No memos found</h5>
+            <p class="mb-0">{% if search %}Try adjusting your search filters.{% else %}No memos have been created yet.{% endif %}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

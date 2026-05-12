@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Assign Task{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'tasks:list' %}">Tasks</a></li><li class="breadcrumb-item active">New Task</li></ol></nav>
+        <h1 class="page-title">{{ title }}</h1>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label fw-600">Task Title <span class="text-danger">*</span></label><input type="text" name="title" class="form-control" placeholder="Clear, actionable task title" required></div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Assign To <span class="text-danger">*</span></label>
+                            <select name="assigned_to" class="form-select" required>
+                                <option value="">Select person...</option>
+                                {% regroup users by get_role_display as role_groups %}
+                                {% for rg in role_groups %}<optgroup label="{{ rg.grouper }}">{% for u in rg.list %}<option value="{{ u.pk }}">{{ u.get_full_name }}{% if u.department %} ({{ u.department.code }}){% endif %}</option>{% endfor %}</optgroup>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Department</label>
+                            <select name="department" class="form-select">
+                                <option value="">No specific dept</option>
+                                {% for dept in departments %}<option value="{{ dept.pk }}">{{ dept.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Priority</label>
+                            <select name="priority" class="form-select">
+                                {% for val, label in priority_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Deadline</label>
+                            <input type="datetime-local" name="deadline" class="form-control">
+                        </div>
+                        <div class="col-12"><label class="form-label fw-600">Description <span class="text-danger">*</span></label><textarea name="description" class="form-control" rows="5" required placeholder="Detailed task description and requirements..."></textarea></div>
+                        <div class="col-12"><label class="form-label fw-600">Attachment (optional)</label><input type="file" name="attachment" class="form-control"></div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Assign Task</button>
+                            <a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card fade-in"><div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Task Guidelines</div>
+        <div class="card-body fs-13"><ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Be specific and clear</li>
+            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Set realistic deadlines</li>
+            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Use Urgent only when necessary</li>
+            <li><i class="bi bi-check2 text-success me-2"></i>Assignee will be notified</li>
+        </ul></div></div>
+    </div>
+</div>
+{% endblock %}

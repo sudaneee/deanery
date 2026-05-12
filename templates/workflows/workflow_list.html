@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Workflows{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title"><i class="bi bi-diagram-3 me-2 text-emerald"></i>Workflow Requests</h1>
+        <p class="page-subtitle">Submit and track approval workflows</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if pending_approvals > 0 %}
+        <a href="{% url 'workflows:pending' %}" class="btn btn-warning"><i class="bi bi-hourglass-split me-1"></i>Pending ({{ pending_approvals }})</a>
+        {% endif %}
+        <a href="{% url 'workflows:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Submit Request</a>
+    </div>
+</div>
+
+<div class="card fade-in mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for val, label in type_choices %}<option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter me-1"></i>Filter</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'workflows:list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card fade-in">
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Ref</th><th>Title</th><th>Type</th><th>Submitted By</th><th>Status</th><th>Progress</th><th>Date</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for wf in page_obj %}
+                    <tr>
+                        <td><code class="fs-12">{{ wf.reference_number }}</code></td>
+                        <td class="fw-600">{{ wf.title|truncatechars:40 }}</td>
+                        <td class="fs-13">{{ wf.get_request_type_display }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-placeholder" style="width:26px;height:26px;font-size:10px;">{{ wf.submitted_by.first_name|first|upper }}</div>
+                                <span class="fs-13">{{ wf.submitted_by.get_full_name|truncatechars:20 }}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-{{ wf.status_badge_class }}">{{ wf.get_status_display }}</span></td>
+                        <td style="min-width:120px;">
+                            <div class="progress" style="height:6px;">
+                                <div class="progress-bar bg-{% if wf.status == 'approved' %}success{% elif wf.status == 'rejected' %}danger{% else %}primary{% endif %}" style="width:{{ wf.get_progress_percentage }}%"></div>
+                            </div>
+                            <div class="fs-12 text-muted mt-1">{{ wf.get_progress_percentage }}%</div>
+                        </td>
+                        <td class="fs-12 text-muted">{{ wf.created_at|date:"d M Y" }}</td>
+                        <td><a href="{% url 'workflows:detail' wf.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center p-3">
+            <nav><ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&type={{ type_filter }}">Prev</a></li>{% endif %}
+                {% for num in page_obj.paginator.page_range %}<li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&type={{ type_filter }}">{{ num }}</a></li>{% endfor %}
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&type={{ type_filter }}">Next</a></li>{% endif %}
+            </ul></nav>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-diagram-3 d-block mb-3" style="font-size:48px;opacity:.3;"></i>
+            <h5>No workflow requests found</h5>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

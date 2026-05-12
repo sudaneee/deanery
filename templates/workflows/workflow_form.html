@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Submit Workflow Request{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'workflows:list' %}">Workflows</a></li><li class="breadcrumb-item active">New Request</li></ol></nav>
+        <h1 class="page-title">Submit Workflow Request</h1>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-600">Request Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" placeholder="Brief title for this request" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Request Type <span class="text-danger">*</span></label>
+                            <select name="request_type" class="form-select" required>
+                                <option value="">Select type...</option>
+                                {% for val, label in type_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Priority</label>
+                            <select name="priority" class="form-select">
+                                {% for val, label in priority_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Deadline (optional)</label>
+                            <input type="date" name="deadline" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600">Description <span class="text-danger">*</span></label>
+                            <textarea name="description" class="form-control" rows="6" placeholder="Provide detailed description of your request..." required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600">Attachment (optional)</label>
+                            <input type="file" name="attachment" class="form-control" accept=".pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Submit Request</button>
+                            <a href="{% url 'workflows:list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-diagram-3 me-2 text-emerald"></i>Approval Process</div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="fw-600 fs-13">1. You Submit</div>
+                        <div class="fs-12 text-muted">Your request is created</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background:#e2e8f0;"></div>
+                        <div class="fw-600 fs-13">2. Assistant Dean Review</div>
+                        <div class="fs-12 text-muted">First level review</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background:#e2e8f0;"></div>
+                        <div class="fw-600 fs-13">3. Deputy Dean Review</div>
+                        <div class="fs-12 text-muted">Second level review</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background:#e2e8f0;"></div>
+                        <div class="fw-600 fs-13">4. Dean Final Approval</div>
+                        <div class="fs-12 text-muted">Final decision</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Schedule Meeting{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'meetings:list' %}">Meetings</a></li><li class="breadcrumb-item active">Schedule</li></ol></nav>
+        <h1 class="page-title">{{ title }}</h1>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label fw-600">Meeting Title <span class="text-danger">*</span></label><input type="text" name="title" class="form-control" required></div>
+                        <div class="col-12"><label class="form-label fw-600">Description</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+                        <div class="col-md-4"><label class="form-label fw-600">Date <span class="text-danger">*</span></label><input type="date" name="meeting_date" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label fw-600">Start Time <span class="text-danger">*</span></label><input type="time" name="start_time" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label fw-600">End Time</label><input type="time" name="end_time" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label fw-600">Location</label><input type="text" name="location" class="form-control" placeholder="Meeting room or venue"></div>
+                        <div class="col-md-6"><label class="form-label fw-600">Virtual Link</label><input type="url" name="virtual_link" class="form-control" placeholder="https://..."></div>
+                        <div class="col-12"><label class="form-label fw-600">Agenda</label><textarea name="agenda" class="form-control" rows="4" placeholder="Meeting agenda items..."></textarea></div>
+                        <div class="col-12">
+                            <label class="form-label fw-600">Invite Attendees</label>
+                            <div style="max-height:250px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
+                                {% regroup users by get_role_display as role_groups %}
+                                {% for rg in role_groups %}
+                                <div class="mb-2">
+                                    <small class="fw-700 text-muted text-uppercase" style="letter-spacing:.5px;">{{ rg.grouper }}</small>
+                                    {% for u in rg.list %}
+                                    <div class="form-check ms-2">
+                                        <input class="form-check-input" type="checkbox" name="attendees" value="{{ u.pk }}" id="att_{{ u.pk }}">
+                                        <label class="form-check-label fs-13" for="att_{{ u.pk }}">{{ u.get_full_name }}{% if u.department %} <span class="text-muted">({{ u.department.code }})</span>{% endif %}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Schedule Meeting</button>
+                            <a href="{% url 'meetings:list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card fade-in"><div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Meeting Tips</div>
+        <div class="card-body fs-13"><ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Set a clear agenda</li>
+            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>All invitees will be notified</li>
+            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Add virtual link for remote meetings</li>
+            <li><i class="bi bi-check2 text-success me-2"></i>Upload minutes after the meeting</li>
+        </ul></div></div>
+    </div>
+</div>
+{% endblock %}

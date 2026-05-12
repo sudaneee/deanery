@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ thread.subject }}{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'communications:inbox' %}">Messages</a></li><li class="breadcrumb-item active">{{ thread.subject|truncatechars:40 }}</li></ol></nav>
+        <h1 class="page-title">{{ thread.subject }}</h1>
+        <p class="page-subtitle">
+            {% for p in thread.participants.all|slice:":5" %}{{ p.get_full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            {% if thread.participants.count > 5 %}+{{ thread.participants.count|add:"-5" }} more{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'communications:star_thread' thread.pk %}" class="btn btn-outline-warning btn-sm"><i class="bi bi-star me-1"></i>Star</a>
+        <a href="{% url 'communications:archive_thread' thread.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-archive me-1"></i>Archive</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-9">
+        <!-- Messages -->
+        <div class="card fade-in mb-4">
+            <div class="card-body p-0" style="max-height:500px;overflow-y:auto;" id="messageContainer">
+                {% for msg in thread.messages.all %}
+                <div class="d-flex gap-3 p-4 {% if not forloop.last %}border-bottom{% endif %} {% if msg.sender == user %}justify-content-end{% endif %}">
+                    {% if msg.sender != user %}
+                    <div class="avatar-placeholder" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">{{ msg.sender.first_name|first|upper }}</div>
+                    {% endif %}
+                    <div style="max-width:75%;" class="{% if msg.sender == user %}text-end{% endif %}">
+                        <div class="d-flex align-items-center gap-2 mb-1 {% if msg.sender == user %}justify-content-end{% endif %}">
+                            <span class="fw-600 fs-13">{{ msg.sender.get_full_name }}</span>
+                            <span class="text-muted fs-12">{{ msg.created_at|date:"d M Y H:i" }}</span>
+                            {% if msg.is_read_by user %}<i class="bi bi-check-all text-primary" title="Read"></i>{% endif %}
+                        </div>
+                        <div class="p-3 rounded-lg {% if msg.sender == user %}bg-navy text-white{% else %}bg-light{% endif %}" style="font-size:14px;line-height:1.6;text-align:left;">
+                            {{ msg.body }}
+                        </div>
+                        {% if msg.attachments.exists %}
+                        <div class="mt-2">
+                            {% for att in msg.attachments.all %}
+                            <a href="{{ att.file.url }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1">
+                                <i class="bi bi-paperclip me-1"></i>{{ att.filename|truncatechars:20 }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if msg.sender == user %}
+                    <div class="avatar-placeholder" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">{{ msg.sender.first_name|first|upper }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Reply Form -->
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-reply me-2 text-emerald"></i>Reply</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea name="body" class="form-control" rows="4" placeholder="Write your reply..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <input type="file" name="attachments" class="form-control" multiple>
+                        <div class="form-text">Attach files (optional)</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Send Reply</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-people me-2 text-emerald"></i>Participants</div>
+            <div class="card-body p-0">
+                {% for p in thread.participants.all %}
+                <div class="d-flex align-items-center gap-2 p-3 border-bottom">
+                    <div class="avatar-placeholder" style="width:32px;height:32px;font-size:12px;">{{ p.first_name|first|upper }}</div>
+                    <div>
+                        <div class="fw-600 fs-13">{{ p.get_full_name }}</div>
+                        <div class="fs-12 text-muted">{{ p.get_role_display }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Scroll to bottom of messages
+const container = document.getElementById('messageContainer');
+if (container) container.scrollTop = container.scrollHeight;
+</script>
+{% endblock %}

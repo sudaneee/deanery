@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Deputy Dean Dashboard{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title">Deputy Dean Dashboard</h1>
+        <p class="page-subtitle">{% now "l, d F Y" %}</p>
+    </div>
+    <a href="{% url 'workflows:pending' %}" class="btn btn-warning">
+        <i class="bi bi-hourglass-split me-1"></i> My Approvals
+    </a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3 fade-in">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-hourglass-split"></i></div>
+            <div><div class="stat-label">Pending Steps</div><div class="stat-value">{{ pending_steps|length }}</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 fade-in fade-in-delay-1">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-check2-circle"></i></div>
+            <div><div class="stat-label">Approved This Month</div><div class="stat-value">{{ approved_this_month }}</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 fade-in fade-in-delay-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-diagram-3"></i></div>
+            <div><div class="stat-label">Under Review</div><div class="stat-value">{{ pending_workflows }}</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 fade-in fade-in-delay-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fdf4ff;color:#9333ea;"><i class="bi bi-calendar-event"></i></div>
+            <div><div class="stat-label">Meetings</div><div class="stat-value">{{ upcoming_meetings|length }}</div></div>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-diagram-3 me-2 text-emerald"></i>Workflows for My Review</div>
+            <div class="card-body p-0">
+                {% if pending_steps %}
+                <div class="table-responsive"><table class="table table-hover mb-0">
+                    <thead><tr><th>Ref</th><th>Title</th><th>Submitted By</th><th>Date</th><th></th></tr></thead>
+                    <tbody>
+                    {% for step in pending_steps %}
+                    <tr>
+                        <td><code class="fs-12">{{ step.workflow.reference_number }}</code></td>
+                        <td class="fw-600">{{ step.workflow.title|truncatechars:40 }}</td>
+                        <td>{{ step.workflow.submitted_by.get_full_name }}</td>
+                        <td class="fs-12 text-muted">{{ step.workflow.created_at|date:"d M Y" }}</td>
+                        <td><a href="{% url 'workflows:detail' step.workflow.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+                {% else %}
+                <div class="p-5 text-center text-muted"><i class="bi bi-check-circle" style="font-size:40px;color:#10b981;"></i><p class="mt-2 mb-0">All caught up!</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-calendar-event me-2 text-emerald"></i>Upcoming Meetings</div>
+            <div class="card-body p-0">
+                {% for meeting in upcoming_meetings %}
+                <a href="{% url 'meetings:detail' meeting.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <div style="text-align:center;min-width:40px;background:#eff6ff;border-radius:8px;padding:6px;">
+                        <div style="font-size:16px;font-weight:800;color:#2563eb;">{{ meeting.meeting_date|date:"d" }}</div>
+                        <div style="font-size:10px;color:#64748b;">{{ meeting.meeting_date|date:"M" }}</div>
+                    </div>
+                    <div><div class="fw-600 fs-13">{{ meeting.title|truncatechars:35 }}</div><div class="fs-12 text-muted">{{ meeting.start_time|time:"H:i" }}</div></div>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No upcoming meetings</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

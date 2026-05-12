@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li><li class="breadcrumb-item active">{{ title }}</li></ol></nav>
+        <h1 class="page-title">{{ title }}</h1>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-body">
+                <form method="post">{% csrf_token %}{% crispy form %}</form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card fade-in"><div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Role Permissions</div>
+        <div class="card-body fs-13">
+            <div class="mb-2"><strong>Super Admin:</strong> Full system access</div>
+            <div class="mb-2"><strong>Dean:</strong> Faculty-wide oversight</div>
+            <div class="mb-2"><strong>Deputy Dean:</strong> Second-level approvals</div>
+            <div class="mb-2"><strong>Assistant Dean:</strong> First-level approvals</div>
+            <div class="mb-2"><strong>Faculty Officer:</strong> Document management</div>
+            <div class="mb-2"><strong>HOD:</strong> Departmental workflows</div>
+            <div><strong>Admin Staff:</strong> Limited access</div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

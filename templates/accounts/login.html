@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block auth_content %}
+<div style="min-height:100vh;display:flex;background:linear-gradient(135deg,#0d2137 0%,#1a3a5c 50%,#0d2137 100%);">
+    <!-- Left Panel -->
+    <div class="d-none d-lg-flex col-lg-6 flex-column justify-content-center align-items-center p-5" style="position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background:url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"20\" cy=\"20\" r=\"40\" fill=\"rgba(16,185,129,.05)\"/><circle cx=\"80\" cy=\"80\" r=\"60\" fill=\"rgba(255,255,255,.02)\"/></svg>') center/cover;"></div>
+        <div style="position:relative;text-align:center;color:#fff;">
+            <div style="width:80px;height:80px;background:#10b981;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;box-shadow:0 8px 32px rgba(16,185,129,.4);">
+                <i class="bi bi-mortarboard-fill" style="font-size:40px;"></i>
+            </div>
+            <h1 style="font-weight:800;font-size:28px;margin-bottom:12px;">Faculty Deanery System</h1>
+            <p style="color:rgba(255,255,255,.7);font-size:15px;max-width:380px;line-height:1.6;">
+                Digitizing and centralizing all official communications and administrative workflows for the Faculty of Engineering.
+            </p>
+            <div class="row g-3 mt-4" style="max-width:400px;margin:24px auto 0;">
+                <div class="col-6">
+                    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:16px;text-align:left;">
+                        <i class="bi bi-envelope-paper" style="font-size:22px;color:#10b981;"></i>
+                        <div style="font-size:13px;font-weight:600;margin-top:8px;">Memo Management</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.5);">Digital circulars</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:16px;text-align:left;">
+                        <i class="bi bi-diagram-3" style="font-size:22px;color:#10b981;"></i>
+                        <div style="font-size:13px;font-weight:600;margin-top:8px;">Workflows</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.5);">Multi-level approvals</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:16px;text-align:left;">
+                        <i class="bi bi-folder2-open" style="font-size:22px;color:#10b981;"></i>
+                        <div style="font-size:13px;font-weight:600;margin-top:8px;">Documents</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.5);">Central repository</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:16px;text-align:left;">
+                        <i class="bi bi-calendar-event" style="font-size:22px;color:#10b981;"></i>
+                        <div style="font-size:13px;font-weight:600;margin-top:8px;">Meetings</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.5);">Scheduling & minutes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel - Login Form -->
+    <div class="col-12 col-lg-6 d-flex align-items-center justify-content-center p-4" style="background:#fff;">
+        <div style="width:100%;max-width:420px;">
+            <div class="d-lg-none text-center mb-4">
+                <div style="width:56px;height:56px;background:#0d2137;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                    <i class="bi bi-mortarboard-fill text-white" style="font-size:26px;"></i>
+                </div>
+                <h4 style="font-weight:700;color:#0d2137;">Faculty Deanery System</h4>
+            </div>
+
+            <h2 style="font-weight:800;color:#0d2137;margin-bottom:4px;">Welcome back</h2>
+            <p style="color:#64748b;font-size:14px;margin-bottom:28px;">Sign in to your account to continue</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-600">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                        <input type="text" name="username" class="form-control border-start-0 ps-0" placeholder="Enter your username" required autofocus style="border-radius:0 8px 8px 0;">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label fw-600">Password</label>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control border-start-0 ps-0" placeholder="Enter your password" required id="passwordField" style="border-radius:0 8px 8px 0;">
+                        <button type="button" class="input-group-text bg-light" onclick="togglePwd()" style="border-radius:0 8px 8px 0;cursor:pointer;border-left:0;">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 mb-3" style="font-size:13px;">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {{ form.non_field_errors.0 }}
+                </div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary w-100 py-2" style="font-size:15px;font-weight:600;">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                </button>
+            </form>
+
+            <div class="mt-4 p-3 rounded-lg" style="background:#f8fafc;border:1px solid #e2e8f0;">
+                <p class="fw-600 mb-2" style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Demo Credentials</p>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div style="font-size:12px;color:#475569;"><strong>Dean:</strong> dean / admin123</div>
+                        <div style="font-size:12px;color:#475569;"><strong>HOD:</strong> hod1 / admin123</div>
+                    </div>
+                    <div class="col-6">
+                        <div style="font-size:12px;color:#475569;"><strong>Admin:</strong> admin / admin123</div>
+                        <div style="font-size:12px;color:#475569;"><strong>Asst. Dean:</strong> assistant / admin123</div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center mt-3" style="font-size:12px;color:#94a3b8;">
+                &copy; {{ now.year|default:"2026" }} Faculty of Engineering &bull; Deanery System
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePwd() {
+    const field = document.getElementById('passwordField');
+    const icon = document.getElementById('eyeIcon');
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        field.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>
+{% endblock %}

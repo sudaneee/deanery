@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <h1 class="page-title">Welcome, {{ user.first_name|default:user.username }}!</h1>
+        <p class="page-subtitle">{{ user.get_role_display }} &bull; {% now "l, d F Y" %}</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-check2-square me-2 text-emerald"></i>My Tasks</div>
+            <div class="card-body p-0">
+                {% for task in recent_tasks %}
+                <a href="{% url 'tasks:detail' task.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <span class="badge bg-{{ task.status_badge_class }}">{{ task.get_status_display }}</span>
+                    <div style="flex:1;"><div class="fw-600 fs-13">{{ task.title|truncatechars:40 }}</div><div class="fs-12 text-muted">{{ task.deadline|date:"d M Y"|default:"No deadline" }}</div></div>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No tasks assigned</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-envelope-paper me-2 text-emerald"></i>Recent Memos</div>
+            <div class="card-body p-0">
+                {% for memo in recent_memos %}
+                <a href="{% url 'memos:detail' memo.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none" style="color:inherit;">
+                    <span class="badge priority-{{ memo.priority }}">{{ memo.get_priority_display }}</span>
+                    <div style="flex:1;"><div class="fw-600 fs-13">{{ memo.title|truncatechars:45 }}</div><div class="fs-12 text-muted">{{ memo.sent_at|date:"d M Y" }}</div></div>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted fs-13">No memos received</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

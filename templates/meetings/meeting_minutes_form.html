@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Meeting Minutes{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'meetings:list' %}">Meetings</a></li><li class="breadcrumb-item"><a href="{% url 'meetings:detail' meeting.pk %}">{{ meeting.title|truncatechars:30 }}</a></li><li class="breadcrumb-item active">Minutes</li></ol></nav>
+        <h1 class="page-title">Meeting Minutes</h1>
+        <p class="page-subtitle">{{ meeting.title }} &bull; {{ meeting.meeting_date|date:"d F Y" }}</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Minutes Content</label>
+                        <textarea name="content" class="form-control" rows="12" placeholder="Enter meeting minutes...">{% if minutes %}{{ minutes.content }}{% endif %}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Upload Minutes File (optional)</label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,.docx,.doc">
+                        {% if minutes and minutes.file %}<div class="mt-2 fs-13 text-muted"><i class="bi bi-paperclip me-1"></i>Current: <a href="{{ minutes.file.url }}" target="_blank">{{ minutes.file.name|truncatechars:40 }}</a></div>{% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Minutes</button>
+                    <a href="{% url 'meetings:detail' meeting.pk %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

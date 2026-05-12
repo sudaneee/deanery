@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Upload Document{% endblock %}
+{% block content %}
+<div class="page-header fade-in">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'documents:list' %}">Documents</a></li><li class="breadcrumb-item active">Upload</li></ol></nav>
+        <h1 class="page-title">Upload Document</h1>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">{% csrf_token %}{% crispy form %}</form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header"><i class="bi bi-info-circle me-2 text-emerald"></i>Upload Guidelines</div>
+            <div class="card-body fs-13">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Max file size: 10 MB</li>
+                    <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Allowed: PDF, DOCX, XLSX, PNG, JPG</li>
+                    <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Set appropriate permissions</li>
+                    <li><i class="bi bi-check2 text-success me-2"></i>Add a clear description</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
